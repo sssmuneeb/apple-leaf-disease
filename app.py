@@ -1,5 +1,6 @@
 import streamlit as st
 from fastai.vision.all import *
+import torch
 
 # If you used custom functions when building your DataLoaders in the notebook
 # (for example get_x, get_y or a custom label function), copy them here,
@@ -8,7 +9,12 @@ from fastai.vision.all import *
 
 @st.cache_resource
 def load_model():
-    return load_learner("export.pkl", cpu=True)
+    try:
+        return load_learner("export.pkl", cpu=True)
+    except UnboundLocalError:
+        # fastai hid the real error, so load directly to reveal it
+        torch.load("export.pkl", map_location="cpu", weights_only=False)
+        raise
 
 
 learn = load_model()
